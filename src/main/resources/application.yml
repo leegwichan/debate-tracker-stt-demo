@@ -1,0 +1,56 @@
+server:
+  port: 8080
+
+stt:
+  # 대상 언어: 한국어 토론 전사
+  language: ko
+  audio:
+    sample-rate: 16000
+    channels: 1
+    encoding: LINEAR16
+    # 브라우저에서 전송하는 청크 크기 (ms). 200ms = 3200 bytes (16kHz * 16bit * 1ch * 0.2s)
+    chunk-duration-ms: 200
+  output:
+    directory: output
+  vendors:
+    soniox:
+      enabled: true
+      api-key: ${SONIOX_API_KEY}
+      endpoint: wss://stt-rt.soniox.com/transcribe-websocket   # 공식 예제 URL
+      model: stt-rt-v4            # 공식 예제 모델
+      min-speakers: 2
+      max-speakers: 10
+    deepgram:
+      enabled: true
+      api-key: ${DEEPGRAM_API_KEY}
+      model: nova-3
+      language: ko                 # 한국어
+      smart-format: true           # 한국어 맞춤 포맷팅
+      utterance-end-ms: 1500       # 토론용 발화 종료 감지
+      endpointing-ms: 300          # 빠른 화자 전환 감지
+    azure:
+      enabled: true
+      subscription-key: ${AZURE_SUBSCRIPTION_KEY}
+      region: koreacentral  # 한국 중부 리전
+      language: ko-KR              # 한국어(대한민국)
+      profanity: raw               # 토론 원문 유지
+      silence-timeout-ms: 500
+    assemblyai:
+      enabled: true
+      api-key: ${ASSEMBLYAI_API_KEY}
+      endpoint: wss://streaming.assemblyai.com/v3/ws   # v3 API
+      language-code: ko            # 한국어 (v3는 multilingual 모델 사용)
+    rtzr-diart:
+      enabled: true
+      client-id: ${RTZR_CLIENT_ID}
+      client-secret: ${RTZR_CLIENT_SECRET}
+      rtzr-endpoint: wss://openapi.vito.ai/v1/transcribe:streaming
+      auth-endpoint: https://openapi.vito.ai/v1/authenticate
+      deepgram-api-key: ${RTZR_DEEPGRAM_API_KEY}
+      language: ko
+
+spring:
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+    serialization:
+      indent-output: true

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STT Streaming Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 세션 제어 바 -->
+    <header class="controls">
+        <div class="controls-left">
+            <label for="sessionId" class="session-label">Session</label>
+            <input type="text" id="sessionId" value="debate_001" placeholder="세션 ID">
+        </div>
+        <div class="controls-center">
+            <button id="startBtn" class="btn btn-start">시작</button>
+            <button id="stopBtn" class="btn btn-stop" disabled>종료</button>
+        </div>
+        <div class="controls-right">
+            <span id="status" class="status status-idle">대기 중</span>
+            <span id="timer" class="timer">00:00</span>
+        </div>
+    </header>
+
+    <!-- 4분할 벤더 패널 -->
+    <main class="vendor-grid">
+        <div class="vendor-panel" data-vendor="soniox">
+            <div class="panel-header">
+                <h3>Soniox</h3>
+                <span class="conn-status disconnected" title="연결 안됨"></span>
+            </div>
+            <div class="transcript"></div>
+            <div class="error-area"></div>
+        </div>
+
+        <div class="vendor-panel" data-vendor="deepgram">
+            <div class="panel-header">
+                <h3>Deepgram Nova-3</h3>
+                <span class="conn-status disconnected" title="연결 안됨"></span>
+            </div>
+            <div class="transcript"></div>
+            <div class="error-area"></div>
+        </div>
+
+        <div class="vendor-panel" data-vendor="azure">
+            <div class="panel-header">
+                <h3>Azure AI Speech</h3>
+                <span class="conn-status disconnected" title="연결 안됨"></span>
+            </div>
+            <div class="transcript"></div>
+            <div class="error-area"></div>
+        </div>
+
+        <div class="vendor-panel" data-vendor="rtzr-diart">
+            <div class="panel-header">
+                <h3>RTZR + diart</h3>
+                <span class="conn-status disconnected" title="연결 안됨"></span>
+            </div>
+            <div class="transcript"></div>
+            <div class="error-area"></div>
+        </div>
+    </main>
+
+    <!-- 마이크 권한 거부 모달 -->
+    <div id="micModal" class="modal hidden">
+        <div class="modal-content">
+            <h3>마이크 권한 필요</h3>
+            <p>실시간 음성 전사를 위해 마이크 접근 권한이 필요합니다.<br>
+               브라우저 설정에서 마이크 권한을 허용해 주세요.</p>
+            <button id="micModalClose" class="btn btn-start">확인</button>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

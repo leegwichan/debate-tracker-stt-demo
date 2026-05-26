@@ -1,0 +1,31 @@
+# Secrets
+.env
+
+# Claude Code harness
+.claude/
+
+# Gradle
+.gradle/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# Build output
+build/
+
+# Runtime output
+output/
+
+# macOS
+.DS_Store
+
+# Workspace
+_workspace/
+
+# Logs
+*.log
+
+# Python
+diart-server/venv/
+__pycache__/
