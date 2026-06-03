@@ -330,6 +330,11 @@
     // ===== WebSocket — Dashboard =====
 
     function connectDashboardWs() {
+        // 기존 연결이 열려있으면 닫고 새로 연결 (중복 수신 방지)
+        if (dashboardWs && dashboardWs.readyState !== WebSocket.CLOSED) {
+            dashboardWs.onclose = null; // 재연결 시도 방지
+            dashboardWs.close();
+        }
         dashboardWs = new WebSocket(wsUrl('/ws/dashboard'));
 
         dashboardWs.onopen = function () {

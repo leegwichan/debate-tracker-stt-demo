@@ -17,13 +17,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
- * RTZR(리턴제로) STT + Deepgram 화자분리를 병렬로 실행하는 복합 어댑터.
+ * RTZR(리턴제로) STT + pyannote 화자분리를 병렬로 실행하는 복합 어댑터.
  *
  * 오디오 → RTZR (텍스트 + 단어별 타임스탬프)
- * 오디오 → Deepgram (화자 레이블 + 타임스탬프만 추출)
+ * 오디오 → pyannote diart-server (화자 레이블 + 타임스탬프)
  * → SpeakerMergeEngine이 타임스탬프 기반으로 병합
  *
- * 지연 병합: RTZR 결과를 버퍼링하고 Deepgram 화자 세그먼트가 도착하면 병합 후 emit.
+ * 지연 병합: RTZR 결과를 버퍼링하고 pyannote 화자 세그먼트가 도착하면 병합 후 emit.
  */
 @Component
 @ConditionalOnProperty(name = "stt.vendors.rtzr-diart.enabled", havingValue = "true", matchIfMissing = false)
@@ -31,15 +31,14 @@ public class RtzrDiartAdapter implements VendorAdapter {
 
     private static final Logger log = LoggerFactory.getLogger(RtzrDiartAdapter.class);
     private static final String VENDOR_NAME = "rtzr-diart";
-    private static final long MERGE_TIMEOUT_SEC = 10;
 
     private final RtzrDiartConfig config;
-    private final String deepgramApiKey;
+    private final long mergeTimeoutSec;
     private boolean enabled = true;
 
     private RtzrAuthManager authManager;
     private RtzrClient rtzrClient;
-    private DeepgramSpeakerClient speakerClient;
+    private PyannoteSpeakerClient speakerClient;
     private SpeakerMergeEngine mergeEngine;
 
     private Consumer<TranscriptionSegment> segmentCallback;
@@ -52,18 +51,8 @@ public class RtzrDiartAdapter implements VendorAdapter {
 
     public RtzrDiartAdapter(VendorProperties vendorProperties) {
         this.config = vendorProperties.rtzrDiart();
-
-        // Deepgram API 키: rtzr-diart 전용 설정 또는 기존 deepgram 설정에서 가져옴
-        String dgKey = null;
-        if (config != null && config.deepgramApiKey() != null
-                && !config.deepgramApiKey().equals("your-deepgram-key")) {
-            dgKey = config.deepgramApiKey();
-        } else if (vendorProperties.deepgram() != null
-                && vendorProperties.deepgram().apiKey() != null
-                && !vendorProperties.deepgram().apiKey().equals("your-key-here")) {
-            dgKey = vendorProperties.deepgram().apiKey();
-        }
-        this.deepgramApiKey = dgKey;
+        this.mergeTimeoutSec = (config != null && config.mergeTimeoutSec() > 0)
+                ? config.mergeTimeoutSec() : 20;
 
         if (config == null || !config.enabled()
                 || config.clientId() == null || config.clientId().equals("your-client-id")
@@ -102,26 +91,23 @@ public class RtzrDiartAdapter implements VendorAdapter {
                     VENDOR_NAME, rtzrResult.text(), pendingResults.size());
         });
 
-        // Deepgram 화자분리 전용 연결
-        if (deepgramApiKey != null) {
-            log.info("[{}] Deepgram 화자분리 연결 시도 (apiKey={}...)",
-                    VENDOR_NAME, deepgramApiKey.substring(0, Math.min(8, deepgramApiKey.length())));
-            speakerClient = new DeepgramSpeakerClient(deepgramApiKey);
-            Thread.startVirtualThread(() -> {
-                try {
-                    speakerClient.connect();
-                    if (speakerClient.isConnected()) {
-                        log.info("[{}] Deepgram 화자분리 연결 성공", VENDOR_NAME);
-                    } else {
-                        log.warn("[{}] Deepgram 화자분리 미연결 — Speaker_0 fallback", VENDOR_NAME);
-                    }
-                } catch (Exception e) {
-                    log.error("[{}] Deepgram 화자분리 연결 에러: {}", VENDOR_NAME, e.getMessage(), e);
+        // pyannote diart-server 화자분리 연결
+        String diartUri = (config.diartServerUri() != null && !config.diartServerUri().isBlank())
+                ? config.diartServerUri() : "ws://localhost:7007";
+        log.info("[{}] pyannote 화자분리 연결 시도: {}", VENDOR_NAME, diartUri);
+        speakerClient = new PyannoteSpeakerClient(diartUri);
+        Thread.startVirtualThread(() -> {
+            try {
+                speakerClient.connect();
+                if (speakerClient.isConnected()) {
+                    log.info("[{}] pyannote 화자분리 연결 성공", VENDOR_NAME);
+                } else {
+                    log.warn("[{}] pyannote 화자분리 미연결 — Speaker_0 fallback", VENDOR_NAME);
                 }
-            });
-        } else {
-            log.warn("[{}] Deepgram API 키 없음 — 화자분리 없이 진행", VENDOR_NAME);
-        }
+            } catch (Exception e) {
+                log.error("[{}] pyannote 화자분리 연결 에러: {}", VENDOR_NAME, e.getMessage(), e);
+            }
+        });
 
         // 주기적 병합 스케줄러 (1초마다)
         mergeScheduler = Executors.newSingleThreadScheduledExecutor();
@@ -133,8 +119,9 @@ public class RtzrDiartAdapter implements VendorAdapter {
     private void tryMergePending() {
         if (pendingResults.isEmpty() || mergeEngine == null) return;
 
+        // 연결 상태와 무관하게 누적된 세그먼트 사용 (연결 끊겨도 이미 수신한 화자 정보 활용)
         List<DiartClient.DiartSegment> speakerSegments =
-                (speakerClient != null && speakerClient.isConnected())
+                (speakerClient != null)
                         ? speakerClient.getSegments()
                         : List.of();
 
@@ -159,12 +146,18 @@ public class RtzrDiartAdapter implements VendorAdapter {
                 }
             }
 
-            if (hasCoverage || age > MERGE_TIMEOUT_SEC * 1000) {
+            if (hasCoverage || age > mergeTimeoutSec * 1000) {
                 if (hasCoverage) {
-                    log.info("[{}] Deepgram 화자 커버리지 확인, 병합 emit (segments={})",
+                    log.info("[{}] pyannote 화자 커버리지 확인, 병합 emit (segments={})",
                             VENDOR_NAME, speakerSegments.size());
                 } else {
-                    log.info("[{}] 타임아웃 {}초, fallback emit", VENDOR_NAME, MERGE_TIMEOUT_SEC);
+                    // 타임스탬프 디버그: RTZR vs diart 범위 비교
+                    double rStart = result.words().isEmpty() ? -1 : result.words().get(0).startTime();
+                    double rEnd = result.words().isEmpty() ? -1 : result.words().get(result.words().size() - 1).endTime();
+                    double dMin = speakerSegments.stream().mapToDouble(DiartClient.DiartSegment::start).min().orElse(-1);
+                    double dMax = speakerSegments.stream().mapToDouble(DiartClient.DiartSegment::end).max().orElse(-1);
+                    log.warn("[{}] 타임아웃 {}초 — RTZR=[{}-{}], diart=[{}-{}], segments={}",
+                            VENDOR_NAME, mergeTimeoutSec, rStart, rEnd, dMin, dMax, speakerSegments.size());
                 }
 
                 mergeEngine.merge(result, speakerSegments);
@@ -195,9 +188,9 @@ public class RtzrDiartAdapter implements VendorAdapter {
             mergeScheduler.shutdown();
         }
 
-        // 남은 pending flush
+        // 남은 pending flush (누적 세그먼트 사용)
         if (mergeEngine != null) {
-            var segments = (speakerClient != null && speakerClient.isConnected())
+            var segments = (speakerClient != null)
                     ? speakerClient.getSegments()
                     : List.<DiartClient.DiartSegment>of();
             for (PendingResult pending : pendingResults) {

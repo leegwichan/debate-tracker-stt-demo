@@ -14,14 +14,14 @@ stt:
     directory: output
   vendors:
     soniox:
-      enabled: true
+      enabled: false
       api-key: ${SONIOX_API_KEY}
       endpoint: wss://stt-rt.soniox.com/transcribe-websocket   # 공식 예제 URL
       model: stt-rt-v4            # 공식 예제 모델
       min-speakers: 2
       max-speakers: 10
     deepgram:
-      enabled: true
+      enabled: false
       api-key: ${DEEPGRAM_API_KEY}
       model: nova-3
       language: ko                 # 한국어
@@ -36,17 +36,18 @@ stt:
       profanity: raw               # 토론 원문 유지
       silence-timeout-ms: 500
     assemblyai:
-      enabled: true
+      enabled: false
       api-key: ${ASSEMBLYAI_API_KEY}
       endpoint: wss://streaming.assemblyai.com/v3/ws   # v3 API
       language-code: ko            # 한국어 (v3는 multilingual 모델 사용)
     rtzr-diart:
-      enabled: true
+      enabled: false
       client-id: ${RTZR_CLIENT_ID}
       client-secret: ${RTZR_CLIENT_SECRET}
       rtzr-endpoint: wss://openapi.vito.ai/v1/transcribe:streaming
       auth-endpoint: https://openapi.vito.ai/v1/authenticate
-      deepgram-api-key: ${RTZR_DEEPGRAM_API_KEY}
+      diart-server-uri: ws://localhost:7007
+      merge-timeout-sec: 20
       language: ko
 
 spring:

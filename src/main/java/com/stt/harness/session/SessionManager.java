@@ -134,6 +134,9 @@ public class SessionManager {
             }
         }
 
+        // 오디오 데이터를 PCM 파일로 저장
+        saveAudioCapture(sessionId, distributor);
+
         // distributor 정리
         distributor.clear();
 
@@ -219,6 +222,30 @@ public class SessionManager {
         sessionStartTimes.remove(sessionId);
         rawSegmentBuffer.remove(sessionId);
         log.info("Session finalized: {}", sessionId);
+    }
+
+    /**
+     * 세션 동안 축적된 오디오 데이터를 PCM 파일로 저장한다.
+     * 포맷: PCM 16-bit LE, 16kHz, mono
+     */
+    private void saveAudioCapture(String sessionId, AudioStreamDistributor distributor) {
+        byte[] audioData = distributor.drainAudioBuffer();
+        if (audioData.length == 0) {
+            log.warn("No audio data captured for session: {}", sessionId);
+            return;
+        }
+
+        Path outputDir = Path.of(outputDirectory);
+        try {
+            Files.createDirectories(outputDir);
+            Path pcmFile = outputDir.resolve(sessionId + "_test-audio.pcm");
+            Files.write(pcmFile, audioData);
+            log.info("Audio capture saved: {} ({} bytes, ~{}s)",
+                    pcmFile, audioData.length,
+                    String.format("%.1f", audioData.length / (16000.0 * 2)));
+        } catch (IOException e) {
+            log.error("Failed to save audio capture for session {}: {}", sessionId, e.getMessage(), e);
+        }
     }
 
     /**

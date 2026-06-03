@@ -56,7 +56,8 @@ public record VendorProperties(
             String clientSecret,
             String rtzrEndpoint,
             String authEndpoint,
-            String deepgramApiKey,
+            String diartServerUri,
+            int mergeTimeoutSec,
             String language
     ) {}
 }

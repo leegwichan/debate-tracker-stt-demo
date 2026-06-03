@@ -1,5 +1,7 @@
-pyannote.audio>=3.0
+diart>=0.9
+pyannote.audio>=3.0,<4.0
 torch>=2.0
 torchaudio>=2.0
-numpy>=2.0
+numpy>=1.26
 websockets>=12.0
+huggingface_hub<1.0
