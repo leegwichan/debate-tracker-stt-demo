@@ -1,0 +1,47 @@
+// CLOVA Speech (NEST) gRPC streaming protocol.
+// 출처: https://api.ncloud-docs.com/docs/ai-application-service-clovaspeech-grpc
+//   - 공식 API 문서가 인라인 공개한 스키마 그대로 옮김.
+//   - 별도 GitHub repo는 존재하지 않으며, 본 문서가 사실상 단일 소스.
+syntax = "proto3";
+
+// 패키지 이름은 wire-format service path의 일부 — "com.nbp.cdncp.nest.grpc.proto.v1"
+// 정확히 그대로여야 서버의 NestService/recognize 메서드와 매칭된다.
+// (다른 이름을 쓰면 UNIMPLEMENTED: Method not found.)
+package com.nbp.cdncp.nest.grpc.proto.v1;
+
+option java_multiple_files = true;
+option java_package = "com.nbp.cdncp.nest.grpc.proto.v1";
+option java_outer_classname = "NestProto";
+
+service NestService {
+  // 양방향 streaming. 첫 메시지는 CONFIG, 이후 DATA 청크 반복.
+  rpc recognize(stream NestRequest) returns (stream NestResponse);
+}
+
+enum RequestType {
+  CONFIG = 0;
+  DATA   = 1;
+}
+
+message NestConfig {
+  // JSON 문자열. 예) {"transcription":{"language":"ko"}}
+  string config = 1;
+}
+
+message NestData {
+  bytes  chunk          = 1;
+  // JSON 문자열, optional. seqId / epd / keywordBoosting 등 부가 옵션.
+  string extra_contents = 2;
+}
+
+message NestRequest {
+  RequestType type   = 1;
+  NestConfig  config = 2;
+  NestData    data   = 3;
+}
+
+message NestResponse {
+  // JSON 문자열. 예) {"transcription":{"text":"...","epFlag":true,
+  //                                    "startTimestamp":1234,"endTimestamp":5678}}
+  string contents = 1;
+}

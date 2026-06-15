@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>화자 등록 - STT Vendor Comparison</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #e0e0e0;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .enrollment-card {
+            background: #2a2a2a;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #bbb;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #444;
+            border-radius: 4px;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            box-sizing: border-box;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            flex: 1;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #45a049;
+        }
+
+        .btn-secondary {
+            background: #555;
+            color: white;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #666;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #da190b;
+        }
+
+        .status-message {
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 15px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status-message.success {
+            background: #2e7d32;
+            color: white;
+            display: block;
+        }
+
+        .status-message.error {
+            background: #c62828;
+            color: white;
+            display: block;
+        }
+
+        .status-message.warning {
+            background: #f57c00;
+            color: white;
+            display: block;
+        }
+
+        .status-message.info {
+            background: #1976d2;
+            color: white;
+            display: block;
+        }
+
+        .enrolled-list {
+            margin-top: 30px;
+        }
+
+        .enrolled-list h3 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+        }
+
+        .enrolled-item {
+            background: #1a1a1a;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .enrolled-item .name {
+            font-weight: 500;
+        }
+
+        .enrolled-item .badge {
+            background: #4CAF50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+        }
+
+        .recording-indicator {
+            display: none;
+            background: #f44336;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: 600;
+            animation: pulse 1.5s infinite;
+        }
+
+        .recording-indicator.active {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .instructions {
+            background: #2a2a2a;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+
+        .instructions h3 {
+            margin-top: 0;
+            color: #4CAF50;
+        }
+
+        .instructions ol {
+            margin: 10px 0 0 0;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        .continue-section {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #444;
+            text-align: center;
+        }
+
+        .continue-section button {
+            max-width: 300px;
+            margin: 0 auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>화자 등록</h1>
+        <p class="subtitle">토론 시작 전에 참가자들의 목소리를 등록해주세요</p>
+
+        <div class="instructions">
+            <h3>📋 등록 방법</h3>
+            <ol>
+                <li>참가자 이름을 입력하세요 (예: "찬성측 일번 토론자 커찬")</li>
+                <li>[녹음 시작] 버튼을 누르고 자기소개를 말하세요 (5-10초)</li>
+                <li>[다음 참여자] 버튼을 눌러 등록을 완료하세요</li>
+                <li>다음 참가자를 위해 1~3단계를 반복하세요</li>
+                <li>모든 참가자 등록 후 [토론 시작] 버튼을 누르세요</li>
+            </ol>
+        </div>
+
+        <div class="enrollment-card">
+            <div class="recording-indicator" id="recordingIndicator">
+                🎤 녹음 중... 자기소개를 말씀해주세요
+            </div>
+
+            <div class="form-group">
+                <label for="participantName">참가자 이름</label>
+                <input type="text" id="participantName" placeholder="예: 찬성측 일번 토론자 커찬">
+            </div>
+
+            <div class="button-group">
+                <button id="startRecordingBtn" class="btn-primary">🎤 녹음 시작</button>
+                <button id="stopRecordingBtn" class="btn-danger" disabled>⏹️ 녹음 중지</button>
+            </div>
+
+            <div class="button-group">
+                <button id="nextParticipantBtn" class="btn-primary" disabled>➡️ 다음 참여자</button>
+                <button id="retryBtn" class="btn-secondary" style="display:none;">🔄 재시도</button>
+            </div>
+
+            <div id="statusMessage" class="status-message"></div>
+        </div>
+
+        <div class="enrolled-list">
+            <h3>✅ 등록된 참가자 (<span id="enrolledCount">0</span>명)</h3>
+            <div id="enrolledListContainer">
+                <p style="color: #888; font-style: italic;">아직 등록된 참가자가 없습니다.</p>
+            </div>
+        </div>
+
+        <div class="continue-section">
+            <button id="startDebateBtn" class="btn-primary" disabled>🎯 토론 시작</button>
+            <p style="color: #888; margin-top: 10px; font-size: 14px;">최소 2명 이상 등록 필요</p>
+        </div>
+    </div>
+
+    <script src="js/enrollment.js"></script>
+</body>
+</html>

@@ -12,7 +12,12 @@ public record VendorProperties(
         DeepgramConfig deepgram,
         AzureConfig azure,
         AssemblyAiConfig assemblyai,
-        RtzrDiartConfig rtzrDiart
+        RtzrDiartConfig rtzrDiart,
+        ClovaConfig clova,
+        AzureVoicePrintConfig azureVoiceprint,
+        DeepgramVoicePrintConfig deepgramVoiceprint,
+        SonioxVoicePrintConfig sonioxVoiceprint,
+        ClovaVoicePrintConfig clovaVoiceprint
 ) {
 
     public record SonioxConfig(
@@ -58,6 +63,48 @@ public record VendorProperties(
             String authEndpoint,
             String diartServerUri,
             int mergeTimeoutSec,
+            String language
+    ) {}
+
+    public record ClovaConfig(
+            boolean enabled,
+            String secretKey,
+            String endpoint,
+            String language
+    ) {}
+
+    public record AzureVoicePrintConfig(
+            boolean enabled,
+            String subscriptionKey,
+            String region,
+            String language,
+            String profanity,
+            int silenceTimeoutMs
+    ) {}
+
+    public record DeepgramVoicePrintConfig(
+            boolean enabled,
+            String apiKey,
+            String model,
+            String language,
+            boolean smartFormat,
+            int utteranceEndMs,
+            int endpointingMs
+    ) {}
+
+    public record SonioxVoicePrintConfig(
+            boolean enabled,
+            String apiKey,
+            String endpoint,
+            String model,
+            int minSpeakers,
+            int maxSpeakers
+    ) {}
+
+    public record ClovaVoicePrintConfig(
+            boolean enabled,
+            String secretKey,
+            String endpoint,
             String language
     ) {}
 }

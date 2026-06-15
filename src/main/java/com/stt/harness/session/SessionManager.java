@@ -87,6 +87,22 @@ public class SessionManager {
                              AudioStreamDistributor distributor, DashboardWebSocketHandler dashboard) {
         createSession(sessionId);
 
+        // enrollment 세션 체크: enrollment_ 접두사로 시작하는 세션은 STT 벤더 연결 안 함
+        boolean isEnrollmentSession = sessionId.startsWith("enrollment_");
+
+        if (isEnrollmentSession) {
+            log.info("Enrollment session detected: {} - registering VoicePrint adapters only", sessionId);
+            // enrollment는 VoicePrintAdapterBase만 등록 (STT는 시작하지 않음)
+            // 단순히 distributor에 등록만 해서 AudioStreamDistributor.enrollSpeaker()에서 찾을 수 있게 함
+            for (VendorAdapter adapter : adapters) {
+                if (adapter instanceof com.stt.harness.vendor.voiceprint.VoicePrintAdapterBase) {
+                    distributor.register(adapter);
+                    log.info("Registered VoicePrint adapter for enrollment: {}", adapter.getVendorName());
+                }
+            }
+            return;
+        }
+
         // 대시보드에 세션 시작 알림
         dashboard.broadcast(WebSocketMessage.ofSession(sessionId, WebSocketMessage.TYPE_SESSION_START));
 

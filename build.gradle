@@ -2,6 +2,7 @@ plugins {
     id 'java'
     id 'org.springframework.boot' version '3.3.5'
     id 'io.spring.dependency-management' version '1.1.6'
+    id 'com.google.protobuf' version '0.9.4'
 }
 
 group = 'com.stt'
@@ -31,6 +32,12 @@ dependencies {
     // Azure Speech SDK — AAR이 기본이므로 @jar로 JAR 강제 지정
     implementation 'com.microsoft.cognitiveservices.speech:client-sdk:1.41.1@jar'
 
+    // gRPC for Naver Clova Speech
+    implementation 'io.grpc:grpc-netty-shaded:1.58.0'
+    implementation 'io.grpc:grpc-protobuf:1.58.0'
+    implementation 'io.grpc:grpc-stub:1.58.0'
+    compileOnly 'org.apache.tomcat:annotations-api:6.0.53'
+
     // JSON
     implementation 'com.fasterxml.jackson.core:jackson-databind'
     implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310'
@@ -44,4 +51,23 @@ dependencies {
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+// nest.proto → Java/gRPC stub 자동 생성
+protobuf {
+    protoc {
+        artifact = 'com.google.protobuf:protoc:3.24.0'
+    }
+    plugins {
+        grpc {
+            artifact = 'io.grpc:protoc-gen-grpc-java:1.58.0'
+        }
+    }
+    generateProtoTasks {
+        all().each { task ->
+            task.plugins {
+                grpc {}
+            }
+        }
+    }
 }

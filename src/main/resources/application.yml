@@ -31,10 +31,10 @@ stt:
     azure:
       enabled: true
       subscription-key: ${AZURE_SUBSCRIPTION_KEY}
-      region: koreacentral  # 한국 중부 리전
+      region: koreacentral         # 한국 중부 리전
       language: ko-KR              # 한국어(대한민국)
       profanity: raw               # 토론 원문 유지
-      silence-timeout-ms: 500
+      silence-timeout-ms: 100
     assemblyai:
       enabled: false
       api-key: ${ASSEMBLYAI_API_KEY}
@@ -49,6 +49,39 @@ stt:
       diart-server-uri: ws://localhost:7007
       merge-timeout-sec: 20
       language: ko
+    clova:
+      enabled: true
+      secret-key: ${CLOVA_SECRET_KEY}
+      endpoint: clovaspeech-gw.ncloud.com:50051  # gRPC 엔드포인트 (TLS 기본)
+      language: ko-KR              # 한국어(대한민국)
+    # 보이스 프린트 기반 화자 식별 어댑터 (시나리오 2-4)
+    azureVoiceprint:
+      enabled: true
+      subscriptionKey: ${AZURE_SUBSCRIPTION_KEY}
+      region: koreacentral
+      language: ko-KR
+      profanity: raw
+      silenceTimeoutMs: 100
+    deepgramVoiceprint:
+      enabled: true
+      apiKey: ${DEEPGRAM_API_KEY}
+      model: nova-3
+      language: ko
+      smartFormat: true
+      utteranceEndMs: 1500
+      endpointingMs: 300
+    sonioxVoiceprint:
+      enabled: true
+      apiKey: ${SONIOX_API_KEY}
+      endpoint: wss://stt-rt.soniox.com/transcribe-websocket
+      model: stt-rt-v4
+      minSpeakers: 2
+      maxSpeakers: 10
+    clovaVoiceprint:
+      enabled: true
+      secretKey: ${CLOVA_SECRET_KEY}
+      endpoint: clovaspeech-gw.ncloud.com:50051  # gRPC 엔드포인트 (TLS)
+      language: ko-KR                  # 한국어(대한민국)
 
 spring:
   jackson:
